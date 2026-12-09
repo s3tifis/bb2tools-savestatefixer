@@ -1,9 +1,8 @@
-[README.md](https://github.com/user-attachments/files/36123250/README.md)
 # Gen 5 Save State Fixer
 
 Fixes save states that **freeze when you save or enter an area** in Pokémon **Boundless Black 2**, Black 2, White 2, Black, White and other Gen 5 ROM hacks, when played on **Delta**, **Delta Legacy**, **melonDS for Switch** or any other emulator built on an old melonDS core.
 
-**[▶ Use it in your browser](https://YOUR-USERNAME.github.io/YOUR-REPO/)**: no install, nothing uploaded, works on iPhone.
+**[▶ Use it in your browser](https://s3tifis.github.io/bb2tools-savestatefixer/)**: no install, nothing uploaded, works on iPhone.
 
 ## The problem
 
@@ -40,7 +39,7 @@ Exit codes: `0` fixed (or needs fixing with `--check`), `1` not a melonDS state,
 
 1. Push this repository to GitHub.
 2. Go to **Settings → Pages**, set **Source** to *Deploy from a branch*, then pick `main` and `/ (root)`.
-3. The site goes live at `https://<username>.github.io/<repo>/`. Put that link at the top of this README.
+3. The site goes live at `https://<username>.github.io/<repo>/`. Keep `index.html` at the top level of the repo, not in a subfolder.
 
 `index.html` is a single self-contained file with no build step, no dependencies and no server.
 

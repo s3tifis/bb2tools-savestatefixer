@@ -1,0 +1,395 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pokémon Boundless Black 2 Save Error Fix: Freezes When Saving (Delta / melonDS)</title>
+<meta name="description" content="Free fix for Pokémon Boundless Black 2, Black 2 and White 2 freezing when you save on Delta, Delta Legacy or melonDS. Repairs your save state in seconds, in your browser, with no upload.">
+<link rel="canonical" href="https://s3tifis.github.io/bb2tools-savestatefixer/">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://s3tifis.github.io/bb2tools-savestatefixer/">
+<meta property="og:title" content="Pokémon Boundless Black 2 save error fix (Delta / melonDS)">
+<meta property="og:description" content="Game freezes when saving? Fix your save state in seconds, free, in your browser.">
+<meta name="twitter:card" content="summary">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebApplication",
+      "name": "Gen 5 Save State Fixer",
+      "url": "https://s3tifis.github.io/bb2tools-savestatefixer/",
+      "applicationCategory": "UtilitiesApplication",
+      "operatingSystem": "Any (web browser)",
+      "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+      "description": "Fixes melonDS and Delta save states for Pokémon Boundless Black 2, Black 2, White 2, Black and White that freeze when saving because of the C-Gear bug."
+    },
+    {
+      "@type": "FAQPage",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "Why does Pokémon Boundless Black 2 freeze when I save?",
+          "acceptedAnswer": { "@type": "Answer", "text": "Old melonDS versions, used by Delta, Delta Legacy and melonDS for Switch, have a bug that the C-Gear triggers. The emulated Wi-Fi chip gets stuck, and the game then waits forever on the saving screen or when entering some areas." }
+        },
+        {
+          "@type": "Question",
+          "name": "How do I fix the save error on Delta?",
+          "acceptedAnswer": { "@type": "Answer", "text": "Make a save state, upload it to this page, download the fixed file and put it back in place of the original with the same name. Load it, turn the C-Gear off right away, then save in-game." }
+        },
+        {
+          "@type": "Question",
+          "name": "Will I lose my progress?",
+          "acceptedAnswer": { "@type": "Answer", "text": "No. The fix changes a single byte of emulated Wi-Fi hardware state. Your party, items and progress aren't touched, and the ROM isn't needed." }
+        },
+        {
+          "@type": "Question",
+          "name": "Does it work for other games and ROM hacks?",
+          "acceptedAnswer": { "@type": "Answer", "text": "Yes. It works for any Gen 5 Pokémon game or hack with a C-Gear, including Black, White, Black 2, White 2, Boundless Black 2, Blaze Black 2 and Volt White 2, as long as the save state comes from a melonDS-based emulator." }
+        }
+      ]
+    }
+  ]
+}
+</script>
+<style>
+  :root {
+    --bg: #f6f5f2; --card: #ffffff; --text: #1c1c1e; --muted: #6b6b70;
+    --line: #e3e1dc; --accent: #2c5be0; --accent-text: #ffffff;
+    --ok: #1f8a4c; --ok-bg: #e7f5ec; --warn: #a35d00; --warn-bg: #fdf1df;
+    --err: #b3261e; --err-bg: #fbe9e7; --code: #f0eee9;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #121214; --card: #1c1c1f; --text: #ececef; --muted: #9a9aa2;
+      --line: #2e2e33; --accent: #6d8fff; --accent-text: #0b0b0d;
+      --ok: #5fd08f; --ok-bg: #16281e; --warn: #f0b45a; --warn-bg: #2b2213;
+      --err: #ff8a80; --err-bg: #2d1715; --code: #26262b;
+    }
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--bg); color: var(--text);
+    font: 16px/1.55 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  }
+  main { max-width: 720px; margin: 0 auto; padding: 32px 18px 64px; }
+  h1 { font-size: 1.65rem; line-height: 1.25; margin: 0 0 8px; letter-spacing: -0.01em; }
+  h2 { font-size: 1.15rem; margin: 0 0 12px; }
+  h3 { font-size: 1rem; margin: 16px 0 4px; }
+  h2 + h3 { margin-top: 0; }
+  p { margin: 0 0 12px; }
+  .lede { color: var(--muted); margin-bottom: 24px; }
+  .card {
+    background: var(--card); border: 1px solid var(--line); border-radius: 14px;
+    padding: 20px; margin-bottom: 18px;
+  }
+  .drop {
+    display: block; border: 2px dashed var(--line); border-radius: 12px;
+    padding: 28px 16px; text-align: center; cursor: pointer; transition: border-color .15s, background .15s;
+  }
+  .drop:hover, .drop.over { border-color: var(--accent); }
+  .drop strong { display: block; font-size: 1.05rem; margin-bottom: 4px; }
+  .drop span { color: var(--muted); font-size: .92rem; }
+  .drop input { display: none; }
+  .status { border-radius: 10px; padding: 14px 16px; margin-top: 16px; display: none; }
+  .status.show { display: block; }
+  .status.ok { background: var(--ok-bg); color: var(--ok); }
+  .status.warn { background: var(--warn-bg); color: var(--warn); }
+  .status.err { background: var(--err-bg); color: var(--err); }
+  .status p:last-child { margin-bottom: 0; }
+  .status .detail { color: var(--text); opacity: .8; font-size: .9rem; }
+  .actions { display: none; margin-top: 16px; gap: 10px; flex-wrap: wrap; align-items: end; }
+  .actions.show { display: flex; }
+  .field { flex: 1 1 260px; }
+  .field label { display: block; font-size: .85rem; color: var(--muted); margin-bottom: 4px; }
+  .field input {
+    width: 100%; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--line);
+    background: var(--bg); color: var(--text); font: inherit; font-size: .95rem;
+  }
+  button {
+    font: inherit; font-weight: 600; border: 0; border-radius: 10px; padding: 11px 18px;
+    background: var(--accent); color: var(--accent-text); cursor: pointer;
+  }
+  button.secondary { background: transparent; color: var(--accent); border: 1px solid var(--accent); }
+  button[hidden] { display: none; }
+  .force { margin-top: 12px; display: none; }
+  .force.show { display: block; }
+  .tabs { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 14px; }
+  .tab {
+    background: transparent; color: var(--muted); border: 1px solid var(--line);
+    padding: 7px 12px; font-weight: 500; font-size: .92rem;
+  }
+  .tab[aria-selected="true"] { background: var(--text); color: var(--bg); border-color: var(--text); }
+  .panel[hidden] { display: none; }
+  ol { padding-left: 22px; margin: 0 0 12px; }
+  li { margin-bottom: 8px; }
+  code { background: var(--code); padding: 1px 5px; border-radius: 5px; font-size: .9em; }
+  .note { font-size: .92rem; color: var(--muted); }
+  .must { border-left: 4px solid var(--warn); }
+  footer { color: var(--muted); font-size: .85rem; margin-top: 28px; }
+  footer a, .card a { color: var(--accent); }
+</style>
+</head>
+<body>
+<main>
+  <h1>Pokémon Boundless Black 2 Save Error Fix</h1>
+  <p class="lede">Is your game freezing on the saving screen? This fixes save states that freeze when you save or enter an area in Pokémon Boundless Black 2, Black 2, White 2, Black, White and their ROM hacks. The cause is a bug in old melonDS versions that the C-Gear triggers. It's built for Delta and Delta Legacy and works with any melonDS-based emulator. Your file never leaves your device.</p>
+
+  <section class="card">
+    <h2>1. Fix your save state</h2>
+    <label class="drop" id="drop">
+      <input type="file" id="file">
+      <strong>Choose a save state file</strong>
+      <span>or drag it here. Delta files have no extension, and that's fine.</span>
+    </label>
+
+    <div class="status" id="status" role="status" aria-live="polite"></div>
+
+    <div class="force" id="force">
+      <button class="secondary" id="forceBtn" type="button">Fix it anyway</button>
+      <p class="note" style="margin-top:8px">Only use this if your game is freezing and you've kept a backup of the original file.</p>
+    </div>
+
+    <div class="actions" id="actions">
+      <div class="field">
+        <label for="outname">Save fixed file as</label>
+        <input id="outname" type="text" autocomplete="off" spellcheck="false">
+      </div>
+      <button id="download" type="button">Download</button>
+      <button id="share" class="secondary" type="button" hidden>Save to Files</button>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>2. Put it back into your emulator</h2>
+    <div class="tabs" role="tablist">
+      <button class="tab" role="tab" aria-selected="true" data-tab="delta">Delta</button>
+      <button class="tab" role="tab" aria-selected="false" data-tab="legacy">Delta Legacy</button>
+      <button class="tab" role="tab" aria-selected="false" data-tab="switch">melonDS (Switch)</button>
+      <button class="tab" role="tab" aria-selected="false" data-tab="pc">melonDS (PC / other)</button>
+    </div>
+
+    <div class="panel" data-panel="delta">
+      <ol>
+        <li>In Delta, make a save state, or use your newest one. Pick a screen you'll recognise from its thumbnail.</li>
+        <li>Open the <strong>Files</strong> app and go to <strong>Browse → On My iPhone (or iPad) → Delta → Database → Save States</strong>, then open your game's folder. Tap <strong>⋯ → Date</strong> to sort, newest first.</li>
+        <li>Each save state is two files: a thumbnail image and a file with no preview. <strong>The file with no preview is the save state.</strong> Copy the whole folder somewhere safe as a backup first.</li>
+        <li>On this page, tap <strong>Choose a save state file</strong> and pick the file with no preview. If iOS won't let you select it, rename it to end in <code>.sgm</code> and try again. The fixer removes <code>.sgm</code> from the output name for you.</li>
+        <li>Tap <strong>Save to Files</strong> (or <strong>Download</strong>). Check that the name matches the original exactly, with no extension added.</li>
+        <li>Back in the game's folder, delete the original save state file but <strong>keep its thumbnail</strong>. Copy the fixed file into the folder, using the same name as the original.</li>
+        <li>Force-quit Delta, reopen it and load that save state.</li>
+      </ol>
+    </div>
+
+    <div class="panel" data-panel="legacy" hidden>
+      <p>Delta Legacy stores save states the same way as Delta, so follow the <strong>Delta</strong> steps. The only difference may be the app's folder name in the Files app. Look under <strong>On My iPhone</strong> for the folder belonging to Delta Legacy, then <strong>Database → Save States</strong>.</p>
+      <p class="note">Tip: if you're not sure you have the right file, upload it anyway. This page tells you if it isn't a melonDS save state, and it never changes the original.</p>
+    </div>
+
+    <div class="panel" data-panel="switch" hidden>
+      <ol>
+        <li>Make a save state in melonDS, then close the emulator.</li>
+        <li>Copy the save state file from your SD card to a phone or computer. It's usually next to your ROM, with a name like <code>Game.ml1</code> (slots 1–8).</li>
+        <li>Fix it on this page and keep the exact same file name.</li>
+        <li>Put the fixed file back in place of the original (keep a backup of the original), reopen melonDS and load that slot.</li>
+      </ol>
+    </div>
+
+    <div class="panel" data-panel="pc" hidden>
+      <ol>
+        <li>Find your save state. In melonDS it's usually next to the ROM, named <code>Game.ml1</code>–<code>Game.ml8</code>, or wherever you chose with "Save state to file".</li>
+        <li>Fix it on this page, or run <code>python3 fix_state.py yourfile.ml1</code> from this project.</li>
+        <li>Replace the original with the fixed file (same name, keep a backup), then load it.</li>
+      </ol>
+      <p class="note">Current melonDS on PC doesn't have this bug. If you're on an old build, updating also avoids it in the future.</p>
+    </div>
+  </section>
+
+  <section class="card must">
+    <h2>3. Right after loading: do this or it comes back</h2>
+    <ol>
+      <li><strong>Turn the C-Gear off</strong> straight away and leave it off for the rest of the playthrough.</li>
+      <li><strong>Save in-game</strong> (from the menu) and keep doing it regularly. Save states aren't a replacement for in-game saves.</li>
+    </ol>
+  </section>
+
+  <section class="card">
+    <h2>Common questions</h2>
+    <h3>Why does Pokémon Boundless Black 2 freeze when I save?</h3>
+    <p>Old melonDS versions, used by Delta, Delta Legacy and melonDS for Switch, have a bug that the C-Gear triggers. The emulated Wi-Fi chip gets stuck, and the game then waits forever on the saving screen or when entering some areas. Loading an older save state doesn't help if that state was made after the bug started.</p>
+    <h3>How do I fix the save error on Delta?</h3>
+    <p>Make a save state, upload it above, download the fixed file and put it back in place of the original with the same name. Load it, turn the C-Gear off right away, then save in-game.</p>
+    <h3>Will I lose my progress?</h3>
+    <p>No. The fix changes a single byte of emulated Wi-Fi hardware state. Your party, items and progress aren't touched, and the ROM isn't needed.</p>
+    <h3>Does it work for other games and ROM hacks?</h3>
+    <p>Yes. It works for any Gen 5 Pokémon game or hack with a C-Gear, including Black, White, Black 2, White 2, Boundless Black 2, Blaze Black 2 and Volt White 2, as long as the save state comes from a melonDS-based emulator.</p>
+  </section>
+
+  <section class="card">
+    <h2>How it works</h2>
+    <p>A melonDS save state is a list of sections. This tool finds the <code>WIFI</code> section and reads the emulated Wi-Fi chip's <code>W_RFStatus</code> register. When the C-Gear bug hits, that register is stuck at <code>1</code> (receiving) and the game waits forever when it saves. The fix sets it to <code>9</code> (idle), the same one-byte change as the original gen5statefix tool. Nothing about your game, party or progress is touched, and the ROM isn't needed.</p>
+    <p class="note">If the file doesn't follow the standard section layout, the tool falls back to the original tool's search method.</p>
+  </section>
+
+  <footer>
+    <p>Based on <a href="https://nhp.sh/gen5statefix/">gen5statefix</a> by Nadia Holmquist Pedersen and <code>fix-pokemon-state.c</code> by RSDuck of the melonDS team. This is an unofficial fan tool, not affiliated with Nintendo, Game Freak, The Pokémon Company, melonDS or Delta. Please don't report problems from forks to the melonDS team.</p>
+  </footer>
+</main>
+
+<script id="core">
+// ---- Core logic (no DOM). Kept separate so it can be tested on its own. ----
+const WIFI_RAM_SIZE = 0x2000;
+const W_RFSTATUS = 0x214;          // Wi-Fi I/O register, offset inside the I/O block
+const STUCK = 1;                   // "receiving": the stuck state
+const IDLE = 9;                    // value the original fix writes
+const SECTION_HEADER = 16;         // magic(4) + length(4) + reserved(8)
+const FILL = [0xA5, 0xA5, 0x5A, 0x5A];
+
+function u32(b, p) { return (b[p] | (b[p+1] << 8) | (b[p+2] << 16) | (b[p+3] << 24)) >>> 0; }
+function u16(b, p) { return b[p] | (b[p+1] << 8); }
+function ascii(b, p, n) { let s = ""; for (let i = 0; i < n; i++) s += String.fromCharCode(b[p+i]); return s; }
+
+// Returns { offset, method, version } for the W_RFStatus u16, or null.
+function locateRFStatus(b) {
+  const target = WIFI_RAM_SIZE + W_RFSTATUS;
+  let version = null;
+  if (b.length >= 16 && ascii(b, 0, 4) === "MELN") {
+    version = u16(b, 4) + "." + u16(b, 6);
+    let p = 16;
+    while (p + SECTION_HEADER <= b.length) {
+      const magic = ascii(b, p, 4), len = u32(b, p + 4);
+      if (magic === "WIFI") {
+        const off = p + SECTION_HEADER + target;
+        if (len >= SECTION_HEADER + target + 2 && off + 2 <= b.length) return { offset: off, method: "sections", version };
+        break;
+      }
+      if (len < SECTION_HEADER) break;
+      p += len;
+    }
+  }
+  // Fallback: original tool's approach. Find "WIFI", then the Wi-Fi RAM fill pattern within 32 bytes.
+  for (let i = 0; i + 4 <= b.length; i++) {
+    if (b[i] !== 0x57 || ascii(b, i, 4) !== "WIFI") continue;
+    for (let j = i + 4; j < i + 32 && j + 4 <= b.length; j++) {
+      if (b[j] === FILL[0] && b[j+1] === FILL[1] && b[j+2] === FILL[2] && b[j+3] === FILL[3]) {
+        const off = j + target;
+        if (off + 2 <= b.length) return { offset: off, method: "fallback", version };
+        break;
+      }
+    }
+  }
+  return null;
+}
+
+// Analyse without changing anything.
+function analyse(bytes) {
+  const loc = locateRFStatus(bytes);
+  if (!loc) return { kind: "notfound" };
+  const value = u16(bytes, loc.offset);
+  return { kind: value === STUCK ? "broken" : "notbroken", value, ...loc };
+}
+
+// Returns a new, patched copy. The input isn't modified.
+function applyFix(bytes, offset) {
+  const out = new Uint8Array(bytes);
+  out[offset] = IDLE; out[offset + 1] = 0;
+  return out;
+}
+
+function fixedName(name) {
+  return /\.sgm$/i.test(name) ? name.slice(0, -4) : name;
+}
+
+if (typeof module !== "undefined") module.exports = { analyse, applyFix, fixedName, locateRFStatus };
+</script>
+
+<script>
+(() => {
+  const $ = (id) => document.getElementById(id);
+  const fileInput = $("file"), drop = $("drop"), status = $("status");
+  const actions = $("actions"), outname = $("outname"), dl = $("download"), shareBtn = $("share");
+  const force = $("force"), forceBtn = $("forceBtn");
+  let original = null, fixed = null, info = null;
+
+  const hex = (n) => "0x" + n.toString(16).toUpperCase();
+
+  function show(kind, html) {
+    status.className = "status show " + kind;
+    status.innerHTML = html;
+  }
+
+  function ready(bytes) {
+    fixed = bytes;
+    actions.classList.add("show");
+    const canShare = navigator.canShare && navigator.canShare({ files: [new File([bytes], "x")] });
+    shareBtn.hidden = !canShare;
+  }
+
+  function reset() {
+    fixed = null; info = null;
+    actions.classList.remove("show");
+    force.classList.remove("show");
+  }
+
+  async function handle(file) {
+    reset();
+    if (!file) return;
+    original = { name: file.name, bytes: new Uint8Array(await file.arrayBuffer()) };
+    outname.value = fixedName(file.name);
+    info = analyse(original.bytes);
+    const where = info.offset !== undefined
+      ? `<p class="detail">${info.version ? "melonDS state v" + info.version + " · " : ""}W_RFStatus at ${hex(info.offset)} = ${info.value}${info.method === "fallback" ? " · fallback search" : ""}</p>` : "";
+
+    if (info.kind === "notfound") {
+      show("err", `<p><strong>This doesn't look like a melonDS save state.</strong> No Wi-Fi data was found in it.</p>
+        <p class="detail">In Delta, make sure you picked the file with <em>no preview</em>, not the thumbnail. DeSmuME states (.dst) don't have this bug and can't be fixed here.</p>`);
+      return;
+    }
+    if (info.kind === "broken") {
+      ready(applyFix(original.bytes, info.offset));
+      show("ok", `<p><strong>Fixed.</strong> The stuck Wi-Fi status was reset. Save the file below, then put it back in place of the original.</p>${where}`);
+      return;
+    }
+    show("warn", `<p><strong>This state doesn't have the C-Gear bug.</strong> The Wi-Fi status is ${info.value}, not stuck at 1, so nothing was changed.</p>
+      <p class="detail">If the game still freezes, make a new save state right before the point where it freezes and try that one.</p>${where}`);
+    force.classList.add("show");
+  }
+
+  forceBtn.addEventListener("click", () => {
+    if (!info || info.offset === undefined) return;
+    ready(applyFix(original.bytes, info.offset));
+    force.classList.remove("show");
+    show("ok", `<p><strong>Fixed (forced).</strong> The Wi-Fi status was set to idle. Keep your original file as a backup.</p>`);
+  });
+
+  fileInput.addEventListener("change", () => handle(fileInput.files[0]));
+  ["dragenter", "dragover"].forEach((e) => drop.addEventListener(e, (ev) => { ev.preventDefault(); drop.classList.add("over"); }));
+  ["dragleave", "drop"].forEach((e) => drop.addEventListener(e, (ev) => { ev.preventDefault(); drop.classList.remove("over"); }));
+  drop.addEventListener("drop", (ev) => handle(ev.dataTransfer.files[0]));
+
+  const currentName = () => outname.value.trim() || fixedName(original.name);
+
+  dl.addEventListener("click", () => {
+    if (!fixed) return;
+    const url = URL.createObjectURL(new Blob([fixed], { type: "application/octet-stream" }));
+    const a = document.createElement("a");
+    a.href = url; a.download = currentName();
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 10000);
+  });
+
+  shareBtn.addEventListener("click", async () => {
+    if (!fixed) return;
+    try {
+      await navigator.share({ files: [new File([fixed], currentName(), { type: "application/octet-stream" })] });
+    } catch (e) { /* cancelled */ }
+  });
+
+  document.querySelectorAll(".tab").forEach((tab) => tab.addEventListener("click", () => {
+    document.querySelectorAll(".tab").forEach((t) => t.setAttribute("aria-selected", t === tab));
+    document.querySelectorAll(".panel").forEach((p) => p.hidden = p.dataset.panel !== tab.dataset.tab);
+  }));
+})();
+</script>
+</body>
+</html>
